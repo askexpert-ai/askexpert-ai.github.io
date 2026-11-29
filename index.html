@@ -2047,72 +2047,105 @@ function acceptHelp() {
 		}
 	}
 
-	async function initMiniWeather() {
-		const container = document.getElementById('season-weather-mini');
-		if (!container) return;
+async function initMiniWeather() {
+    const container = document.getElementById('season-weather-mini');
+    if (!container) return;
 
-		const month = new Date().getMonth() + 1;
-		let season = 'autumn', symbols = ['🍂', '🍁'], isSummerRain = false, isWinterSnow = false;
+    const month = new Date().getMonth() + 1;
+    let season = 'autumn', 
+        symbols = ['🍂', '🍁'], 
+        isSummerRain = false, 
+        isWinterSnow = false;
 
-		if ([12, 1, 2].includes(month)) { season = 'winter'; symbols = ['❄']; isWinterSnow = true; }
-		else if ([3, 4, 5].includes(month)) { season = 'spring'; symbols = ['🌸']; }
-		else if ([6, 7, 8].includes(month)) { season = 'summer'; isSummerRain = true; }
+    if ([12, 1, 2].includes(month)) { 
+        season = 'winter'; symbols = ['❄']; isWinterSnow = true; 
+    } else if ([3, 4, 5].includes(month)) { 
+        season = 'spring'; symbols = ['🌸']; 
+    } else if ([6, 7, 8].includes(month)) { 
+        season = 'summer'; isSummerRain = true; 
+    }
 
-		document.body.setAttribute('data-season', season);
-		container.innerHTML = '';
-		
-		const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
-		
-		const PHI = 0.618033988749895;
+    document.body.setAttribute('data-season', season);
+    container.innerHTML = '';
 
-		function randomizeAndStart(p, isFirstTime = false) {
-		
-		    let iteration = parseInt(p.dataset.iteration || "1");
-				
-			p.style.animation = 'none';
-			void p.offsetWidth;
-
-        const index = iteration * PHI;
-		
-			p.style.left = ((index * PHI) % 1) * 98 + '%';
-			
-			let duration, animName;
-			if (isSummerRain) {
-				animName = 'miniRainFall';
-				duration = (1.5 + ((index * PHI) % 1) * 1.0) + 's';
-			} else {
-				animName = 'miniFall';
-				duration = 6 + ((index * PHI) % 1) * 3 + 's';
-				p.style.fontSize = (0.5625 + ((index * PHI) % 1) * 0.0625) + 'rem';
-			}
-
-			const delay = isFirstTime ? (isSummerRain ? ((index * PHI) % 1) * 3 + 's' : ((index * PHI) % 1) * 7 + 's') : '0s';
-			
-			p.style.animation = `${animName} ${duration} linear ${delay} infinite`;
-			
-			p.dataset.iteration = iteration + 1;
-		}
-
-		const particleCount = (isSummerRain || isWinterSnow) ? 75 : 25; 
+	if (isSummerRain || isWinterSnow) {
+		const particleCount = isSummerRain ? 55 : 34; 
+		const PHI = 0.618033988749895; // Золотий перетин для ідеального розсіювання
+		const fragment = document.createDocumentFragment();
 
 		for (let i = 0; i < particleCount; i++) {
 			const p = document.createElement('div');
 			p.className = 'mini-particle';
-			
-			p.dataset.iteration = i; 
-			
+
+			let durationVal, animName;
+			if (isSummerRain) {
+				animName = 'miniRainFall';
+				durationVal = 1.8;
+			} else {
+				animName = 'miniFall';
+				durationVal = 7.0;
+				p.style.fontSize = '0.6rem';
+			}
+
+			const leftPos = (i / (particleCount - 1)) * 94;
+			p.style.left = `${leftPos.toFixed(3)}%`;
+
+			const phaseShift = (i * PHI) % 1;
+			const delayVal = -1 * durationVal * phaseShift;
+
+			p.style.animation = `${animName} ${durationVal}s linear ${delayVal.toFixed(3)}s infinite`;
+
 			if (isSummerRain) {
 				p.innerHTML = `<svg width="2" height="12" viewBox="0 0 2 12"><rect width="1.2" height="12" rx="0.6" fill="#3498db" opacity="0.6" /></svg>`;
 			} else {
 				p.innerText = symbols[Math.floor(((i * Math.SQRT2) % 1) * symbols.length)];
 			}
 
-			randomizeAndStart(p, i, true);
-			p.addEventListener('animationiteration', () => randomizeAndStart(p, i, false));
-			container.appendChild(p);
-			await sleep(50);
+			fragment.appendChild(p);
 		}
+		
+		container.appendChild(fragment);
 	}
+	else {
+		const PHI = 1.618033988749895; 
+		const SQRT_3 = 1.732050807568877;
+		const SQRT_5 = 2.23606797749979;
+		
+		const particleCount = [3, 4, 5].includes(month) ? 13 : 21;
+		const fragment = document.createDocumentFragment();
+
+		for (let i = 0; i < particleCount; i++) {
+			const p = document.createElement('div');
+			p.className = 'mini-particle';
+
+			const sizeSeed = (i * PHI) % 1;
+			const speedSeed = (i * SQRT_3) % 1;
+			const posSeed = (i * SQRT_5) % 1;
+
+			const sizeRem = 0.5 + sizeSeed * 0.1;
+			
+			const baseDuration = 6.0 + speedSeed * 4.0;
+			const durationVal = baseDuration - (sizeSeed * 1.5); 
+
+			const leftPos = posSeed * 92;
+
+			const delayVal = -1 * durationVal * ((i / particleCount + posSeed) % 1);
+
+			p.style.fontSize = `${sizeRem.toFixed(4)}rem`;
+			p.style.left = `${leftPos.toFixed(3)}%`;
+			
+			p.style.animation = `miniFall ${durationVal.toFixed(3)}s linear ${delayVal.toFixed(3)}s infinite`;
+
+			p.innerText = symbols[Math.floor(sizeSeed * symbols.length)];
+
+			p.style.opacity = (0.4 + (sizeSeed * 0.6)).toFixed(2);
+
+			fragment.appendChild(p);
+		}
+		
+		container.appendChild(fragment);
+	}
+}
 
 	document.addEventListener('visibilitychange', () => {
 		if (document.visibilityState === 'visible') {
