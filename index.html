@@ -742,7 +742,13 @@
 		.help-modal-content h2 { color: #2c3e50; margin-top: 0; text-align: center; }
 		.help-modal-content ul { padding-left: 1.25rem; color: #555; }
 		.help-modal-content li { margin-bottom: 0.625rem; }
-
+		.help-modal-content h2 {
+			height: 5rem;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			border-bottom: 1px solid #e9ecef;
+		}
 		.btn-accept-help {
 			width: 100%;
 			padding: 0.75rem;
@@ -756,6 +762,15 @@
 		}
 
 		.btn-accept-help:hover { background: #2980b9; }
+		
+		@media (max-width: 480px) {
+			.help-modal-content {
+				padding: 1.075rem 1.075rem 0 1.075rem;
+			}
+			.help-modal-content::after {
+				height: 1.075rem;
+			}
+		}
 
 		.modal-content {
 			padding: 1.25rem;
@@ -1398,7 +1413,7 @@ function acceptHelp() {
 </div>
 <div id="help-modal" class="help-modal-overlay">
     <div class="help-modal-content">
-        <h2>Ми допомагаємо</h2>
+        <h2>Ми допомагаємо 🛡️❤️</h2>
 		<p>Найстрашніше у людській біді, не голод і не холод. Найстрашніше, це стати невидимим.</p>
 		<p>І ось, епоха безпорадності минула. Коли на вулиці холодно, або ви бачите людину в біді, яка не знає, куди піти, то щоб врятувати її життя, не потрібні для цього мільйони доларів, не обов’язково відкривати благодійний фонд, не потрібно закуповувати тонни їжі чи будувати притулки. Ви можете допомогти їй за 10 секунд. Достатньо просто мати посилання одного вебсайту в закладках свого телефону.</p>
 		<p>Ми з командою разом створили інтерактивну карту проєкту «Промінь Надії». На одній мапі вже зібрано понад 250 перевірених точок по всій Україні, де повертають людську гідність, і безкоштовно надають:</p>
@@ -2053,105 +2068,105 @@ function acceptHelp() {
 		}
 	}
 
-async function initMiniWeather() {
-    const container = document.getElementById('season-weather-mini');
-    if (!container) return;
+	async function initMiniWeather() {
+		const container = document.getElementById('season-weather-mini');
+		if (!container) return;
+		
+		const month = new Date().getMonth() + 1;
+		let season = 'autumn', 
+			symbols = ['🍂', '🍁'], 
+			isSummerRain = false, 
+			isWinterSnow = false;
 
-    const month = new Date().getMonth() + 1;
-    let season = 'autumn', 
-        symbols = ['🍂', '🍁'], 
-        isSummerRain = false, 
-        isWinterSnow = false;
-
-    if ([12, 1, 2].includes(month)) { 
-        season = 'winter'; symbols = ['❄']; isWinterSnow = true; 
-    } else if ([3, 4, 5].includes(month)) { 
-        season = 'spring'; symbols = ['🌸']; 
-    } else if ([6, 7, 8].includes(month)) { 
-        season = 'summer'; isSummerRain = true; 
-    }
-
-    document.body.setAttribute('data-season', season);
-    container.innerHTML = '';
-
-	if (isSummerRain || isWinterSnow) {
-		const particleCount = isSummerRain ? 55 : 34; 
-		const PHI = 0.618033988749895; // Золотий перетин для ідеального розсіювання
-		const fragment = document.createDocumentFragment();
-
-		for (let i = 0; i < particleCount; i++) {
-			const p = document.createElement('div');
-			p.className = 'mini-particle';
-
-			let durationVal, animName;
-			if (isSummerRain) {
-				animName = 'miniRainFall';
-				durationVal = 1.8;
-			} else {
-				animName = 'miniFall';
-				durationVal = 7.0;
-				p.style.fontSize = '0.6rem';
-			}
-
-			const leftPos = (i / (particleCount - 1)) * 94;
-			p.style.left = `${leftPos.toFixed(3)}%`;
-
-			const phaseShift = (i * PHI) % 1;
-			const delayVal = -1 * durationVal * phaseShift;
-
-			p.style.animation = `${animName} ${durationVal}s linear ${delayVal.toFixed(3)}s infinite`;
-
-			if (isSummerRain) {
-				p.innerHTML = `<svg width="2" height="12" viewBox="0 0 2 12"><rect width="1.2" height="12" rx="0.6" fill="#3498db" opacity="0.6" /></svg>`;
-			} else {
-				p.innerText = symbols[Math.floor(((i * Math.SQRT2) % 1) * symbols.length)];
-			}
-
-			fragment.appendChild(p);
+		if ([12, 1, 2].includes(month)) { 
+			season = 'winter'; symbols = ['❄']; isWinterSnow = true; 
+		} else if ([3, 4, 5].includes(month)) { 
+			season = 'spring'; symbols = ['🌸']; 
+		} else if ([6, 7, 8].includes(month)) { 
+			season = 'summer'; isSummerRain = true; 
 		}
-		
-		container.appendChild(fragment);
-	}
-	else {
-		const PHI = 1.618033988749895; 
-		const SQRT_3 = 1.732050807568877;
-		const SQRT_5 = 2.23606797749979;
-		
-		const particleCount = [3, 4, 5].includes(month) ? 13 : 21;
-		const fragment = document.createDocumentFragment();
 
-		for (let i = 0; i < particleCount; i++) {
-			const p = document.createElement('div');
-			p.className = 'mini-particle';
+		document.body.setAttribute('data-season', season);
+		container.innerHTML = '';
 
-			const sizeSeed = (i * PHI) % 1;
-			const speedSeed = (i * SQRT_3) % 1;
-			const posSeed = (i * SQRT_5) % 1;
+		if (isSummerRain || isWinterSnow) {
+			const particleCount = isSummerRain ? 55 : 34; 
+			const PHI = 0.618033988749895; // Золотий перетин для ідеального розсіювання
+			const fragment = document.createDocumentFragment();
 
-			const sizeRem = 0.5 + sizeSeed * 0.1;
+			for (let i = 0; i < particleCount; i++) {
+				const p = document.createElement('div');
+				p.className = 'mini-particle';
+
+				let durationVal, animName;
+				if (isSummerRain) {
+					animName = 'miniRainFall';
+					durationVal = 1.8;
+				} else {
+					animName = 'miniFall';
+					durationVal = 7.0;
+					p.style.fontSize = '0.6rem';
+				}
+
+				const leftPos = (i / (particleCount - 1)) * 94;
+				p.style.left = `${leftPos.toFixed(3)}%`;
+
+				const phaseShift = (i * PHI) % 1;
+				const delayVal = -1 * durationVal * phaseShift;
+
+				p.style.animation = `${animName} ${durationVal}s linear ${delayVal.toFixed(3)}s infinite`;
+
+				if (isSummerRain) {
+					p.innerHTML = `<svg width="2" height="12" viewBox="0 0 2 12"><rect width="1.2" height="12" rx="0.6" fill="#3498db" opacity="0.6" /></svg>`;
+				} else {
+					p.innerText = symbols[Math.floor(((i * Math.SQRT2) % 1) * symbols.length)];
+				}
+
+				fragment.appendChild(p);
+			}
 			
-			const baseDuration = 6.0 + speedSeed * 4.0;
-			const durationVal = baseDuration - (sizeSeed * 1.5); 
-
-			const leftPos = posSeed * 92;
-
-			const delayVal = -1 * durationVal * ((i / particleCount + posSeed) % 1);
-
-			p.style.fontSize = `${sizeRem.toFixed(4)}rem`;
-			p.style.left = `${leftPos.toFixed(3)}%`;
-			
-			p.style.animation = `firstMiniFall 0.8s linear forwards, miniFall ${durationVal.toFixed(3)}s linear ${delayVal.toFixed(3)}s infinite`.trim();
-
-			p.innerText = symbols[Math.floor(sizeSeed * symbols.length)];
-
-			p.style.opacity = (0.4 + (sizeSeed * 0.6)).toFixed(2);
-
-			fragment.appendChild(p);
+			container.appendChild(fragment);
 		}
-		
-		container.appendChild(fragment);
+		else {
+			const PHI = 1.618033988749895; 
+			const SQRT_3 = 1.732050807568877;
+			const SQRT_5 = 2.23606797749979;
+			
+			const particleCount = [3, 4, 5].includes(month) ? 13 : 21;
+			const fragment = document.createDocumentFragment();
+
+			for (let i = 0; i < particleCount; i++) {
+				const p = document.createElement('div');
+				p.className = 'mini-particle';
+
+				const sizeSeed = (i * PHI) % 1;
+				const speedSeed = (i * SQRT_3) % 1;
+				const posSeed = (i * SQRT_5) % 1;
+
+				const sizeRem = 0.5 + sizeSeed * 0.1;
+				
+				const baseDuration = 6.0 + speedSeed * 4.0;
+				const durationVal = baseDuration - (sizeSeed * 1.5); 
+
+				const leftPos = posSeed * 92;
+
+				const delayVal = -1 * durationVal * ((i / particleCount + posSeed) % 1);
+
+				p.style.fontSize = `${sizeRem.toFixed(4)}rem`;
+				p.style.left = `${leftPos.toFixed(3)}%`;
+				
+				p.style.animation = `firstMiniFall 0.8s linear forwards, miniFall ${durationVal.toFixed(3)}s linear ${delayVal.toFixed(3)}s infinite`.trim();
+
+				p.innerText = symbols[Math.floor(sizeSeed * symbols.length)];
+
+				p.style.opacity = (0.4 + (sizeSeed * 0.6)).toFixed(2);
+
+				fragment.appendChild(p);
+			}
+			
+			container.appendChild(fragment);
+		}
 	}
-}
 
 	document.addEventListener('visibilitychange', () => {
 		if (document.visibilityState === 'visible') {
